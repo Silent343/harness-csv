@@ -22,3 +22,67 @@ jobs:
           python-version: '3.12'
       - name: Run the CSV suite
         run: python harness.py suite
+      - name: Test the comparison and reducer
+        run: python -m unittest
+
+  csv-comparison:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Reproduce and minimize the demo regression
+        run: python harness.py demo --output-dir comparison-artifacts/demo
+
+      - name: Check out the importer's base version
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .comparison-base
+          persist-credentials: false
+      - name: Compare the base importer with the proposed merge
+        if: github.event_name == 'pull_request'
+        run: |
+          cat > pr-comparison.json <<'JSON'
+          {"key":"nombre","base":["python",".comparison-base/import_csv.py"],"candidate":["python","import_csv.py"]}
+          JSON
+          result=0
+          for csv in cases/*.csv; do
+            name="$(basename "$csv" .csv)"
+            status=0
+            python harness.py compare "$csv" --config pr-comparison.json --output-dir "comparison-artifacts/pull-request/$name" || status=$?
+            if (( status > result )); then result="$status"; fi
+          done
+          exit "$result"
+
+      - name: Upload comparison reports and reproductions
+        if: ${{ !cancelled() }}
+        id: evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: csv-comparison
+          path: comparison-artifacts/
+      - name: Add the comparison to the check summary
+        if: ${{ !cancelled() && steps.evidence.outputs.artifact-url != '' }}
+        env:
+          ARTIFACT_URL: ${{ steps.evidence.outputs.artifact-url }}
+        run: |
+          {
+            if [ -d comparison-artifacts/pull-request ]; then
+              printf '## Comparación del pull request\n\n'
+              for report in comparison-artifacts/pull-request/*/informe.md; do
+                if [ -f "$report" ]; then cat "$report"; printf '\n'; fi
+              done
+            fi
+            if [ -f comparison-artifacts/demo/informe.md ]; then
+              printf '## Demo con datos sintéticos\n\n'
+              cat comparison-artifacts/demo/informe.md
+            fi
+            printf '\n[Descargar informes y CSV reproducibles](%s)\n' "$ARTIFACT_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -8,6 +9,14 @@ TIMEOUT_SECONDS = 5
 
 class TargetFailure(Exception):
     """El programa evaluado incumplió una condición de ejecución."""
+
+
+def read_json_object(stdout):
+    value = json.loads(stdout)
+    if not isinstance(value, dict):
+        raise ValueError("Se esperaba un objeto JSON")
+    json.dumps(value, allow_nan=False)
+    return value
 
 
 def run_target(command, filename, content):

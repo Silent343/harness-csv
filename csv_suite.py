@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from harness_runner import TargetFailure, run_target
+from harness_runner import TargetFailure, read_json_object, run_target
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -36,10 +36,7 @@ def evaluate_case(name, expected, command):
         }
 
     try:
-        actual = json.loads(result.stdout)
-        if not isinstance(actual, dict):
-            raise ValueError("Se esperaba un objeto JSON")
-        json.dumps(actual, allow_nan=False)
+        actual = read_json_object(result.stdout)
     except (ValueError, RecursionError):
         return {
             **case,
