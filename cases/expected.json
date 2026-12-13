@@ -1,0 +1,23 @@
+{
+  "basico": {
+    "registros": [
+      {"nombre": "Ana", "ciudad": "Lima"},
+      {"nombre": "Luis", "ciudad": "Cusco"},
+      {"nombre": "Sol", "ciudad": "Piura"}
+    ]
+  },
+  "coma-entre-comillas": {
+    "registros": [{"nombre": "Ana", "ciudad": "Lima, Perú"}]
+  },
+  "campo-multilinea": {
+    "registros": [
+      {"nombre": "Ana", "ciudad": "Lima\nCentro"},
+      {"nombre": "Luis", "ciudad": "Cusco"},
+      {"nombre": "Sol", "ciudad": "Piura"}
+    ]
+  },
+  "encabezado-ausente": {"error": "encabezado_invalido"},
+  "columnas-incompletas": {"error": "columnas_invalidas"},
+  "comilla-sin-cerrar": {"error": "csv_invalido"},
+  "solo-encabezado": {"registros": []}
+}
