@@ -36,9 +36,14 @@ def main():
 
         return suite_main(sys.argv[2:])
 
+    if sys.argv[1:2] in (["compare"], ["demo"]):
+        from csv_compare import main as compare_main
+
+        return compare_main(sys.argv[1:])
+
     parser = argparse.ArgumentParser(
         description="Verifica el conteo de filas y la integridad de un CSV.",
-        epilog="Para validar un importador con varios CSV, ejecuta harness.py suite --help.",
+        epilog="También puedes usar harness.py suite, harness.py compare o harness.py demo.",
     )
     parser.add_argument("--expected", type=int, default=3, help="Conteo esperado")
     parser.add_argument(

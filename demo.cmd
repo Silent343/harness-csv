@@ -31,5 +31,13 @@ if "%RESULT%"=="1" (
     echo Error de la demo. Se esperaba un fallo en campo-multilinea.
     set "RESULT=2"
 )
+if not "%RESULT%"=="0" goto end
+echo.
+echo === Comparacion de versiones y reduccion del CSV ===
+pushd "%~dp0"
+%PYTHON% -X utf8 "%~dp0harness.py" demo
+set "RESULT=%ERRORLEVEL%"
+popd
+:end
 pause
 exit /b %RESULT%
